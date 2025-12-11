@@ -1,0 +1,421 @@
+{
+	"info": {
+		"_postman_id": "ott-my-list-api",
+		"name": "OTT My List API",
+		"description": "Complete API collection for OTT My List feature",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"health"
+					]
+				},
+				"description": "Check the health status of the service and its dependencies"
+			},
+			"response": []
+		},
+		{
+			"name": "My List",
+			"item": [
+				{
+					"name": "Add Item to List",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 202\", function () {",
+									"    pm.response.to.have.status(202);",
+									"});",
+									"",
+									"pm.test(\"Response has message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData).to.have.property('contentId');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}",
+								"description": "User ID for authentication"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contentId\": \"{{content_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items"
+							]
+						},
+						"description": "Add a movie or TV show to the user's list. Returns 202 Accepted as the operation is asynchronous."
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Item from List",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 202\", function () {",
+									"    pm.response.to.have.status(202);",
+									"});",
+									"",
+									"pm.test(\"Response has message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData).to.have.property('contentId');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}",
+								"description": "User ID for authentication"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items/:contentId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items",
+								":contentId"
+							],
+							"variable": [
+								{
+									"key": "contentId",
+									"value": "{{content_id}}",
+									"description": "Content ID to remove"
+								}
+							]
+						},
+						"description": "Remove a movie or TV show from the user's list. Returns 202 Accepted as the operation is asynchronous."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My List (Paginated)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has items and pagination\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('items');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"    pm.expect(jsonData.pagination).to.have.property('page');",
+									"    pm.expect(jsonData.pagination).to.have.property('limit');",
+									"    pm.expect(jsonData.pagination).to.have.property('total');",
+									"    pm.expect(jsonData.pagination).to.have.property('hasMore');",
+									"});",
+									"",
+									"pm.test(\"Items have required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.items.length > 0) {",
+									"        var item = jsonData.items[0];",
+									"        pm.expect(item).to.have.property('id');",
+									"        pm.expect(item).to.have.property('title');",
+									"        pm.expect(item).to.have.property('genres');",
+									"        pm.expect(item).to.have.property('type');",
+									"        pm.expect(item).to.have.property('addedAt');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}",
+								"description": "User ID for authentication"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items?page=1&limit=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (1-indexed)"
+								},
+								{
+									"key": "limit",
+									"value": "20",
+									"description": "Items per page"
+								}
+							]
+						},
+						"description": "Get paginated list of items in the user's list. Returns items sorted by addedAt (newest first)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My List - Page 2",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items?page=2&limit=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "2"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get second page of the user's list"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for managing user's My List"
+		},
+		{
+			"name": "Error Scenarios",
+			"item": [
+				{
+					"name": "Add Duplicate Item (409 Conflict)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contentId\": \"{{content_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items"
+							]
+						},
+						"description": "Try to add the same item twice - should return 409 Conflict"
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Non-existent Item (404)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items/non-existent-id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items",
+								"non-existent-id"
+							]
+						},
+						"description": "Try to remove an item that doesn't exist - should return 404 Not Found"
+					},
+					"response": []
+				},
+				{
+					"name": "Missing x-user-id Header (401)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items"
+							]
+						},
+						"description": "Request without x-user-id header - should return 401 Unauthorized"
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid Content ID (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-user-id",
+								"value": "{{user_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contentId\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/my-list/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"my-list",
+								"items"
+							]
+						},
+						"description": "Try to add item with empty contentId - should return 400 Bad Request"
+					},
+					"response": []
+				}
+			],
+			"description": "Test error handling scenarios"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "user-1",
+			"type": "string"
+		},
+		{
+			"key": "content_id",
+			"value": "movie-1",
+			"type": "string"
+		}
+	]
+}
+
+
